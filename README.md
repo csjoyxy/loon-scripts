@@ -1,0 +1,29 @@
+# loon-scripts
+
+个人 Loon 脚本与插件合集。插件通过订阅链接导入 Loon，仓库更新后自动生效。
+
+## 目录
+
+- `plugins/` — Loon 插件（.lpx），订阅导入入口
+- `scripts/` — 脚本本体（.js），由插件引用
+- `rules/` — 手动维护的分流规则（.list）
+
+## 插件列表
+
+| 插件 | 说明 | 订阅链接 |
+|---|---|---|
+| GyrfalconVPN 解锁全部 VIP 节点 | 转载自 [ZenmoFeiShi/Qx](https://github.com/ZenmoFeiShi/Qx)，仅转换配置格式 | https://raw.githubusercontent.com/csjoyxy/loon-scripts/main/plugins/gyrfalcon_unlock.lpx |
+
+## 使用方法
+
+把插件订阅链接加进 Loon 配置的 `[Plugin]` 段，例如：
+
+```
+[Plugin]
+https://raw.githubusercontent.com/csjoyxy/loon-scripts/main/plugins/gyrfalcon_unlock.lpx, enabled=true
+```
+
+## 说明
+
+- 转载脚本均在文件头标明原作者与来源，逻辑不做改动（兼容垫片除外）。
+- 自动更新的规则镜像在 [loon-rules](https://github.com/csjoyxy/loon-rules) 等仓库，本仓库只放手动维护的脚本、插件与规则。
