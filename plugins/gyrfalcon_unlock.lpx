@@ -1,12 +1,15 @@
 #!name=GyrfalconVPN 解锁全部 VIP 节点
-#!desc=解锁 GyrfalconVPN 全部 VIP 节点。转载自 ZenmoFeiShi/Qx，仅将配置格式转换为 Loon 并增加 atob/btoa 兼容垫片，脚本逻辑与原版一致。
+#!desc=解锁 GyrfalconVPN 全部 VIP 节点。转载自 ZenmoFeiShi/Qx，仅将配置格式转换为 Loon 并增加 atob/btoa 兼容垫片，脚本逻辑与原版一致。接口域名走直连，避免代理出口被拦导致节点列表拉取超时。
 #!author=怎么肥事（ZenmoFeiShi）
 #!homepage=https://github.com/ZenmoFeiShi/Qx
 #!loon_version=3.5.1(983)
 #!date=2026-12-17
 
+[Rule]
+DOMAIN,www.hillnohouse.com,DIRECT
+
 [Script]
-http-response ^https://www\.hillnohouse\.com/freev/free_city script-path=https://raw.githubusercontent.com/csjoyxy/loon-scripts/main/scripts/gyrfalcon_unlock.js, requires-body=true, tag=GyrfalconVPN 解锁全部 VIP 节点
+response if ${url} ~= /^https:\/\/www\.hillnohouse\.com\/freev\/free_city/i then script("https://raw.githubusercontent.com/csjoyxy/loon-scripts/main/scripts/gyrfalcon_unlock.js") with tag="GyrfalconVPN 解锁全部 VIP 节点", requires_body=true
 
 [Mitm]
 hostname = www.hillnohouse.com
