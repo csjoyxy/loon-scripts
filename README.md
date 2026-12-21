@@ -13,6 +13,7 @@
 | 插件 | 说明 | 订阅链接 |
 |---|---|---|
 | GyrfalconVPN 解锁全部 VIP 节点 | 转载自 [ZenmoFeiShi/Qx](https://github.com/ZenmoFeiShi/Qx)，仅转换配置格式 | https://raw.githubusercontent.com/csjoyxy/loon-scripts/main/plugins/gyrfalcon_unlock.lpx |
+| 拼多多打卡（自动获取 CK） | 转载自 [ZenmoFeiShi/Qx](https://github.com/ZenmoFeiShi/Qx) v1.2.0，圈X API 垫片转换，每天 08:18 打卡 | https://raw.githubusercontent.com/csjoyxy/loon-scripts/main/plugins/pdddk.lpx |
 
 ## 使用方法
 
