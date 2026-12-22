@@ -1,6 +1,6 @@
-// KataBump 自动续期（Loon 版）v0.2.1（$httpClient timeout 单位是毫秒，勿写秒）
+// KataBump 自动续期（Loon 版）v0.2.2（$httpClient timeout 单位是毫秒，勿写秒）
 // 原理：登录 cookie 抓一次存本地（cf_clearance+kata_t+katabump_s），
-// cron 每天带 cookie 打开服务器页读到期日；到续期窗口时
+// cron 每天 09:30/21:30 带 cookie 打开服务器页读到期日；到续期窗口时
 // 解 ALTCHA PoW 后 POST /api-client/renew 提交，到期日延了才报成功。
 // 流量走 Loon 规则（与浏览器同一出口），不碰机房 IP、不再登录。
 //
@@ -214,9 +214,13 @@ function cronRenew() {
       $done(); return;
     }
     var left = info.expiry ? daysUntil(info.expiry) : 99;
-    if (info.cantRenew || left > 1) {
+    if (left > 1) {
       console.log("[katabump] 未到窗口，到期 " + info.expiry + "，还剩 " + left + " 天，静默");
       $done(); return;
+    }
+    if (info.cantRenew) {
+      // 已到窗口但页面提示还不能续：照样尝试提交，服务端拒绝会走到期日未变警告，不静默等过期
+      console.log("[katabump] 已到窗口（还剩 " + left + " 天）但页面提示不能续，仍尝试提交");
     }
     if (!info.csrf) {
       notify("KataBump 续期", "已到窗口但没解析到 csrf，页面结构可能变了");
