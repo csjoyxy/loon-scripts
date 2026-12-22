@@ -1,35 +1,106 @@
-// KataBump 自动续期（Loon 版）v0.1 探针期
-// 思路：手机在家里 WiFi 时 Loon 直连出口就是家庭宽带住宅 IP，
-// 登录态 cookie 抓一次存本地，cron 每天带 cookie 打开服务器页，
-// 到窗口日解 ALTCHA（PoW）后提交续期表单，全程不碰机房 IP。
+// KataBump 自动续期（Loon 版）v0.2
+// 原理：登录 cookie 抓一次存本地（cf_clearance+kata_t+katabump_s），
+// cron 每天带 cookie 打开服务器页读到期日；到续期窗口时
+// 解 ALTCHA PoW 后 POST /api-client/renew 提交，到期日延了才报成功。
+// 流量走 Loon 规则（与浏览器同一出口），不碰机房 IP、不再登录。
 //
-// v0.1 只做两件事，不提交任何续期请求：
-//   1. request 脚本：抓 dashboard.katabump.com 的登录 cookie 存本地（变化才通知）
-//   2. response 脚本：打开服务器详情页时把续期表单结构打进日志（不含 cookie 值）
-//   3. cron 脚本：带 cookie GET 服务器页，验证 cookie 是否还有效、读到期日
-// 表单结构确认后 v0.2 再加 ALTCHA 求解 + 提交续期。
-//
-// Loon 插件：plugins/katabump_renew.lpx
-// [Script]
-// request  if ${url} ~= /^https:\/\/dashboard\.katabump\.com\//i then script(".../katabump_renew.js") with tag="KataBump 抓 CK", requires_body=false, timeout=10
-// response if ${url} ~= /^https:\/\/dashboard\.katabump\.com\/servers\/edit/i then script(".../katabump_renew.js") with tag="KataBump 表单探针", requires_body=true, timeout=10
-// cron "30 9 * * *" then script(".../katabump_renew.js") with tag="KataBump 续期检查", timeout=120
-// [Mitm]
-// hostname = dashboard.katabump.com
+// 插件：plugins/katabump_renew.lpx（抓 CK + 表单探针 + cron 09:30）
+// cookie 失效时通知重抓：浏览器登录 dashboard 打开服务器页即可。
 
 var STORE_KEY = "katabump_renew_ck";
 var SERVER_ID = "418665";
 var BASE = "https://dashboard.katabump.com";
 var UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.4 Mobile/15E148 Safari/604.1";
 
-function notify(title, body) {
-  $notification.post(title, "", body || "");
+function notify(title, body) { $notification.post(title, "", body || ""); }
+
+function headers(ck, extra) {
+  var h = {
+    "Cookie": ck,
+    "User-Agent": UA,
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "zh-CN,zh-Hans;q=0.9",
+    "Referer": BASE + "/servers/edit?id=" + SERVER_ID,
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-dest": "document",
+    "sec-fetch-mode": "navigate"
+  };
+  if (extra) for (var k in extra) h[k] = extra[k];
+  return h;
 }
 
-// 只留会话类 cookie，丢追踪类（最小凭证抓取）
+// ---------- 纯 JS SHA-256（ALTCHA PoW 用） ----------
+function sha256Hex(ascii) {
+  function rr(v, a) { return (v >>> a) | (v << (32 - a)); }
+  var maxWord = Math.pow(2, 32), i, j, result = "";
+  var words = [], asciiBitLength = ascii.length * 8;
+  var hash = sha256Hex.h = sha256Hex.h || [], k = sha256Hex.k = sha256Hex.k || [];
+  var primeCounter = k.length, isComposite = {};
+  for (var candidate = 2; primeCounter < 64; candidate++) {
+    if (!isComposite[candidate]) {
+      for (i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+      hash[primeCounter] = (Math.pow(candidate, 0.5) * maxWord) | 0;
+      k[primeCounter++] = (Math.pow(candidate, 1 / 3) * maxWord) | 0;
+    }
+  }
+  ascii += "\x80";
+  while (ascii.length % 64 - 56) ascii += "\x00";
+  for (i = 0; i < ascii.length; i++) {
+    j = ascii.charCodeAt(i);
+    if (j >> 8) return "";
+    words[i >> 2] |= j << ((3 - i) % 4) * 8;
+  }
+  words[words.length] = (asciiBitLength / maxWord) | 0;
+  words[words.length] = asciiBitLength;
+  for (j = 0; j < words.length;) {
+    var w = words.slice(j, j += 16), oldHash = hash;
+    hash = hash.slice(0, 8);
+    for (i = 0; i < 64; i++) {
+      var w15 = w[i - 15], w2 = w[i - 2];
+      var a = hash[0], e = hash[4];
+      var temp1 = hash[7]
+        + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25))
+        + ((e & hash[5]) ^ (~e & hash[6]))
+        + k[i]
+        + (w[i] = (i < 16) ? w[i] : (
+            w[i - 16]
+            + (rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3))
+            + w[i - 7]
+            + (rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10))
+          ) | 0);
+      var temp2 = (rr(a, 2) ^ rr(a, 13) ^ rr(a, 22))
+        + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+      hash = [(temp1 + temp2) | 0].concat(hash);
+      hash[4] = (hash[4] + temp1) | 0;
+    }
+    for (i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+  }
+  for (i = 0; i < 8; i++) {
+    for (j = 3; j + 1; j--) {
+      var b = (hash[i] >> (j * 8)) & 255;
+      result += (b < 16 ? "0" : "") + b.toString(16);
+    }
+  }
+  return result;
+}
+
+function b64encode(str) {
+  var chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  var out = "", i = 0;
+  while (i < str.length) {
+    var a = str.charCodeAt(i++), b = i < str.length ? str.charCodeAt(i++) : NaN,
+        c = i < str.length ? str.charCodeAt(i++) : NaN;
+    out += chars[a >> 2];
+    out += chars[((a & 3) << 4) | (b >> 4)];
+    out += isNaN(b) ? "=" : chars[((b & 15) << 2) | (c >> 6)];
+    out += isNaN(c) ? "=" : chars[c & 63];
+  }
+  return out;
+}
+
+// ---------- 抓 cookie ----------
 function pickCookies(cookieHeader) {
-  var keep = [];
-  var parts = String(cookieHeader || "").split(";");
+  var keep = [], parts = String(cookieHeader || "").split(";");
   for (var i = 0; i < parts.length; i++) {
     var p = parts[i].trim();
     if (!p) continue;
@@ -41,90 +112,156 @@ function pickCookies(cookieHeader) {
 }
 
 function captureCookie() {
-  var headers = $request.headers || {};
-  var cookie = headers["Cookie"] || headers["cookie"] || "";
-  if (!cookie) { $done({}); return; }
-  var picked = pickCookies(cookie);
-  if (!picked) { $done({}); return; }
-  var old = $persistentStore.read(STORE_KEY) || "";
-  if (picked !== old) {
-    $persistentStore.write(picked, STORE_KEY);
-    var names = picked.split(";").map(function (s) { return s.split("=")[0].trim(); }).join(",");
-    console.log("[katabump] cookie 已更新，字段: " + names);
-    notify("KataBump 续期", "登录 cookie 已保存（" + names + "）");
+  var h = $request.headers || {};
+  var cookie = h["Cookie"] || h["cookie"] || "";
+  if (cookie) {
+    var picked = pickCookies(cookie);
+    var old = $persistentStore.read(STORE_KEY) || "";
+    if (picked && picked !== old) {
+      $persistentStore.write(picked, STORE_KEY);
+      var names = picked.split(";").map(function (s) { return s.split("=")[0].trim(); }).join(",");
+      console.log("[katabump] cookie 已更新: " + names);
+      notify("KataBump 续期", "登录 cookie 已保存（" + names + "）");
+    }
   }
   $done({});
 }
 
-function probeForm() {
-  var body = $response.body || "";
-  var out = [];
-  out.push("[katabump-probe] status=" + $response.status + " len=" + body.length);
-  // 所有 form 的 action/method 与内部 input name/type
-  var formRe = /<form[^>]*>/gi, m;
-  while ((m = formRe.exec(body)) !== null) out.push("FORM " + m[0].slice(0, 300));
-  var inputRe = /<input[^>]*>/gi;
-  while ((m = inputRe.exec(body)) !== null) {
-    var tag = m[0];
-    // 只打 name/type，value 脱敏（csrf 只报长度）
-    var name = (tag.match(/name\s*=\s*"([^"]*)"/i) || [])[1] || "";
-    var type = (tag.match(/type\s*=\s*"([^"]*)"/i) || [])[1] || "";
-    var val = (tag.match(/value\s*=\s*"([^"]*)"/i) || [])[1] || "";
-    out.push("INPUT name=" + name + " type=" + type + " valueLen=" + val.length);
-  }
-  var altRe = /<altcha-widget[^>]*>/gi;
-  while ((m = altRe.exec(body)) !== null) out.push("ALTCHA " + m[0].slice(0, 500));
-  var btnRe = /<button[^>]*>[^<]*<\/button>/gi;
-  while ((m = btnRe.exec(body)) !== null) out.push("BUTTON " + m[0].slice(0, 300));
+// ---------- 页面解析 ----------
+function parsePage(body) {
   var dates = body.match(/20\d{2}-\d{2}-\d{2}/g) || [];
-  out.push("DATES " + dates.join(","));
-  var alerts = body.match(/<div[^>]*class="[^"]*alert[^"]*"[^>]*>[\s\S]{0,200}?<\/div>/gi) || [];
-  for (var i = 0; i < alerts.length; i++) {
-    out.push("ALERT " + alerts[i].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 200));
+  var expiry = dates.length ? dates[dates.length - 1] : "";
+  var csrf = "";
+  var formM = body.match(/<form[^>]*action="\/api-client\/renew[^"]*"[^>]*>([\s\S]*?)<\/form>/i);
+  if (formM) {
+    var cm = formM[1].match(/name="csrf"[^>]*value="([^"]*)"/i) ||
+             formM[1].match(/value="([^"]*)"[^>]*name="csrf"/i);
+    if (cm) csrf = cm[1];
   }
-  console.log(out.join("\n"));
-  notify("KataBump 表单探针", out.join("\n").slice(0, 900));
-  $done({});
+  var cant = /can'?t renew|无法续期|还不能续期|not yet|请等待|wait/i.test(body);
+  return { expiry: expiry, csrf: csrf, cantRenew: cant,
+           loggedIn: body.indexOf("Login to your account") === -1 };
 }
 
-function cronCheck() {
+function daysUntil(dateStr) {
+  var p = dateStr.split("-");
+  var target = new Date(+p[0], +p[1] - 1, +p[2]);
+  var now = new Date();
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((target - today) / 86400000);
+}
+
+function getEditPage(ck, cb) {
+  $httpClient.get({
+    url: BASE + "/servers/edit?id=" + SERVER_ID,
+    timeout: 25,
+    headers: headers(ck)
+  }, function (error, response, data) {
+    if (error) { cb(error, null); return; }
+    cb(null, { status: response.status, body: data || "" });
+  });
+}
+
+// ---------- ALTCHA 求解 ----------
+function solveAltcha(ck, cb) {
+  $httpClient.get({
+    url: BASE + "/api-client/altcha-challenge",
+    timeout: 25,
+    headers: headers(ck, { "Accept": "application/json", "sec-fetch-dest": "empty", "sec-fetch-mode": "cors" })
+  }, function (error, response, data) {
+    if (error) { cb("altcha challenge 获取失败: " + error); return; }
+    var ch;
+    try { ch = JSON.parse(data); } catch (e) { cb("altcha challenge 解析失败"); return; }
+    var start = Date.now();
+    var max = ch.maxNumber || 1000000;
+    for (var n = 0; n <= max; n++) {
+      if (sha256Hex(ch.salt + n) === ch.challenge) {
+        var payload = b64encode(JSON.stringify({
+          algorithm: ch.algorithm || "SHA-256",
+          challenge: ch.challenge,
+          number: n,
+          salt: ch.salt,
+          signature: ch.signature,
+          took: Date.now() - start
+        }));
+        console.log("[katabump] ALTCHA 解出 number=" + n + " took=" + (Date.now() - start) + "ms");
+        cb(null, payload);
+        return;
+      }
+    }
+    cb("ALTCHA 在 maxNumber 内无解");
+  });
+}
+
+// ---------- cron 主流程 ----------
+function cronRenew() {
   var ck = $persistentStore.read(STORE_KEY) || "";
   if (!ck) {
-    notify("KataBump 续期", "还没有 cookie，先在浏览器登录 dashboard.katabump.com 打开服务器页抓一次");
-    $done();
-    return;
+    notify("KataBump 续期", "还没有 cookie，先登录 dashboard 打开服务器页抓一次");
+    $done(); return;
   }
-  var url = BASE + "/servers/edit?id=" + SERVER_ID;
-  $httpClient.get({
-    url: url,
-    headers: { "Cookie": ck, "User-Agent": UA, "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", "Accept-Language": "zh-CN,zh-Hans;q=0.9", "Referer": BASE + "/dashboard", "sec-fetch-site": "same-origin", "sec-fetch-dest": "document", "sec-fetch-mode": "navigate" }, timeout: 25
-  }, function (error, response, data) {
-    if (error) {
-      console.log("[katabump] GET 失败: " + error);
-      notify("KataBump 续期", "检查失败（网络）: " + error);
-      $done();
-      return;
+  getEditPage(ck, function (err, page) {
+    if (err) {
+      console.log("[katabump] GET 失败: " + err);
+      notify("KataBump 续期", "检查失败（网络）: " + err);
+      $done(); return;
     }
-    var body = data || "";
-    var loggedIn = body.indexOf("Login to your account") === -1 && response.status === 200;
-    var dates = body.match(/20\d{2}-\d{2}-\d{2}/g) || [];
-    var expiry = dates.length ? dates[dates.length - 1] : "未知";
-    var cantRenew = /can'?t renew|not yet|wait/i.test(body);
-    console.log("[katabump] status=" + response.status + " loggedIn=" + loggedIn +
-      " expiry=" + expiry + " cantRenew=" + cantRenew + " len=" + body.length);
-    if (!loggedIn) {
-      notify("KataBump 续期", "cookie 已失效，请重新登录 dashboard 抓一次");
-    } else {
-      notify("KataBump 续期", "cookie 有效，到期日 " + expiry + (cantRenew ? "（未到窗口）" : "（可能已到窗口）"));
+    var info = parsePage(page.body);
+    console.log("[katabump] status=" + page.status + " loggedIn=" + info.loggedIn +
+      " expiry=" + info.expiry + " cantRenew=" + info.cantRenew + " csrfLen=" + info.csrf.length);
+    if (!info.loggedIn || page.status !== 200) {
+      notify("KataBump 续期", "cookie 已失效，请重新登录 dashboard 打开服务器页重抓");
+      $done(); return;
     }
-    $done();
+    var left = info.expiry ? daysUntil(info.expiry) : 99;
+    if (info.cantRenew || left > 1) {
+      console.log("[katabump] 未到窗口，到期 " + info.expiry + "，还剩 " + left + " 天，静默");
+      $done(); return;
+    }
+    if (!info.csrf) {
+      notify("KataBump 续期", "已到窗口但没解析到 csrf，页面结构可能变了");
+      $done(); return;
+    }
+    solveAltcha(ck, function (aerr, payload) {
+      if (aerr) { notify("KataBump 续期", aerr); $done(); return; }
+      var body = "csrf=" + encodeURIComponent(info.csrf) +
+                 "&altcha=" + encodeURIComponent(payload);
+      $httpClient.post({
+        url: BASE + "/api-client/renew?id=" + SERVER_ID,
+        timeout: 25,
+        headers: headers(ck, {
+          "Content-Type": "application/x-www-form-urlencoded",
+          "Origin": BASE
+        }),
+        body: body
+      }, function (error, response, data) {
+        if (error) {
+          notify("KataBump 续期", "提交失败（网络）: " + error);
+          $done(); return;
+        }
+        console.log("[katabump] renew POST status=" + response.status + " len=" + (data || "").length);
+        getEditPage(ck, function (err2, page2) {
+          if (err2) {
+            notify("KataBump 续期", "已提交但复查失败: " + err2);
+            $done(); return;
+          }
+          var info2 = parsePage(page2.body);
+          if (info2.expiry && info2.expiry > info.expiry) {
+            notify("KataBump 续期", "✅ 续期成功，到期日 " + info.expiry + " → " + info2.expiry);
+          } else {
+            notify("KataBump 续期", "⚠️ 已提交但到期日没变（仍是 " + (info2.expiry || "未知") + "），可能未到窗口或被拒");
+          }
+          $done();
+        });
+      });
+    });
   });
 }
 
 if (typeof $request !== "undefined" && typeof $response === "undefined") {
   captureCookie();
 } else if (typeof $response !== "undefined") {
-  probeForm();
+  $done({});
 } else {
-  cronCheck();
+  cronRenew();
 }
