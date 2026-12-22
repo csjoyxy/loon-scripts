@@ -34,7 +34,7 @@ function pickCookies(cookieHeader) {
     var p = parts[i].trim();
     if (!p) continue;
     var name = p.split("=")[0].trim().toLowerCase();
-    if (/(_ga|_gid|_gat|_fbp|_gcl|cf_|__cf|_hj|_pk|matomo)/.test(name)) continue;
+    if (/(_ga|_gid|_gat|_fbp|_gcl|_hj|_pk|matomo)/.test(name)) continue;
     keep.push(p);
   }
   return keep.join("; ");
