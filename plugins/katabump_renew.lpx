@@ -1,5 +1,5 @@
-#!name=KataBump 自动续期（抓 CK）
-#!desc=登录 dashboard.katabump.com 打开服务器页自动抓 cookie，每天 09:30 带 cookie 检查到期日。v0.1 探针期：只抓 cookie + 探表单结构，不提交续期。
+#!name=KataBump 自动续期
+#!desc=登录 dashboard.katabump.com 打开服务器页自动抓 cookie，每天 09:30 带 cookie 检查到期日。到续期窗口自动解 ALTCHA 提交续期，到期日延了才报成功；cookie 失效通知重抓。v0.2.1
 #!author=csjoyxy
 #!homepage=https://github.com/csjoyxy/loon-scripts
 #!loon_version=3.5.5(1033)
@@ -7,7 +7,6 @@
 
 [Script]
 request if ${url} ~= /^https:\/\/dashboard\.katabump\.com\//i then script("https://raw.githubusercontent.com/csjoyxy/loon-scripts/main/scripts/katabump_renew.js") with tag="KataBump 抓 CK", requires_body=false, timeout=10
-response if ${url} ~= /^https:\/\/dashboard\.katabump\.com\/servers\/edit/i then script("https://raw.githubusercontent.com/csjoyxy/loon-scripts/main/scripts/katabump_renew.js") with tag="KataBump 表单探针", requires_body=true, timeout=10
 cron "30 9 * * *" then script("https://raw.githubusercontent.com/csjoyxy/loon-scripts/main/scripts/katabump_renew.js") with tag="KataBump 续期检查", timeout=120
 
 [Mitm]
