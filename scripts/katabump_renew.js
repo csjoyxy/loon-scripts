@@ -20,7 +20,7 @@
 var STORE_KEY = "katabump_renew_ck";
 var SERVER_ID = "418665";
 var BASE = "https://dashboard.katabump.com";
-var UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 16_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.4 Mobile/15E148 Safari/604.1";
+var UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.4 Mobile/15E148 Safari/604.1";
 
 function notify(title, body) {
   $notification.post(title, "", body || "");
@@ -83,6 +83,7 @@ function probeForm() {
     out.push("ALERT " + alerts[i].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 200));
   }
   console.log(out.join("\n"));
+  notify("KataBump 表单探针", out.join("\n").slice(0, 900));
   $done({});
 }
 
@@ -96,7 +97,7 @@ function cronCheck() {
   var url = BASE + "/servers/edit?id=" + SERVER_ID;
   $httpClient.get({
     url: url,
-    headers: { "Cookie": ck, "User-Agent": UA, "Accept": "text/html" }
+    headers: { "Cookie": ck, "User-Agent": UA, "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", "Accept-Language": "zh-CN,zh-Hans;q=0.9", "Referer": BASE + "/dashboard", "sec-fetch-site": "same-origin", "sec-fetch-dest": "document", "sec-fetch-mode": "navigate" }, timeout: 25
   }, function (error, response, data) {
     if (error) {
       console.log("[katabump] GET 失败: " + error);
