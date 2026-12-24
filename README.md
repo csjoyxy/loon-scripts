@@ -6,7 +6,7 @@
 
 - `plugins/` — Loon 插件（.lpx），订阅导入入口
 - `scripts/` — 脚本本体（.js），由插件引用
-- `rules/` — 手动维护的分流规则（.list）
+- `rules/` — 分流规则（.list）：手动维护 + `rules/auto/` 每日自动更新
 
 ## 插件列表
 
@@ -20,6 +20,9 @@
 | 规则 | 说明 | 订阅链接 |
 |---|---|---|
 | 虚拟币交易所 | OKX/Bitget/Bybit/Gate/Kraken/KuCoin/MEXC/火币域名，订阅时指定策略为自建出口 | https://raw.githubusercontent.com/csjoyxy/loon-scripts/main/rules/crypto-exchanges.list |
+| AI 平台 | 每日自动更新 | https://raw.githubusercontent.com/csjoyxy/loon-scripts/main/rules/auto/ai/ai.list |
+| 币圈钓鱼拦截 | ScamSniffer，每日自动更新 | https://raw.githubusercontent.com/csjoyxy/loon-scripts/main/rules/auto/scamsniffer/ScamSniffer.list |
+| DustinWin 镜像 | 15 套，每日自动更新 | https://raw.githubusercontent.com/csjoyxy/loon-scripts/main/rules/auto/dustinwin/proxy.list |
 
 ## 使用方法
 
