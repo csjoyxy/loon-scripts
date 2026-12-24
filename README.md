@@ -15,6 +15,12 @@
 | GyrfalconVPN 解锁全部 VIP 节点 | 转载自 [ZenmoFeiShi/Qx](https://github.com/ZenmoFeiShi/Qx)，仅转换配置格式 | https://raw.githubusercontent.com/csjoyxy/loon-scripts/main/plugins/gyrfalcon_unlock.lpx |
 | 拼多多打卡（自动获取 CK） | 转载自 [ZenmoFeiShi/Qx](https://github.com/ZenmoFeiShi/Qx) v1.2.0，圈X API 垫片转换，每天 08:18 打卡 | https://raw.githubusercontent.com/csjoyxy/loon-scripts/main/plugins/pdddk.lpx |
 
+## 规则列表
+
+| 规则 | 说明 | 订阅链接 |
+|---|---|---|
+| 虚拟币交易所 | OKX/Bitget/Bybit/Gate/Kraken/KuCoin/MEXC/火币域名，订阅时指定策略为自建出口 | https://raw.githubusercontent.com/csjoyxy/loon-scripts/main/rules/crypto-exchanges.list |
+
 ## 使用方法
 
 把插件订阅链接加进 Loon 配置的 `[Plugin]` 段，例如：
