@@ -1,6 +1,6 @@
 # NAME: DustinWin microsoft-cn
 # SOURCE: https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/microsoft-cn.list
-# UPDATED: 2026-12-24 00:43 UTC
+# UPDATED: 2026-12-25 00:39 UTC
 # TOTAL: 189
 DOMAIN-SUFFIX,azuremigrate.download.prss.microsoft.com
 DOMAIN-SUFFIX,azuremigratetest.download.prss.microsoft.com

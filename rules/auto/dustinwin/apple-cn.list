@@ -1,6 +1,6 @@
 # NAME: DustinWin apple-cn
 # SOURCE: https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/apple-cn.list
-# UPDATED: 2026-12-24 00:43 UTC
+# UPDATED: 2026-12-25 00:39 UTC
 # TOTAL: 249
 DOMAIN-SUFFIX,amp-api-edge.media.apple.com
 DOMAIN-SUFFIX,amp-api.podcasts.apple.com

@@ -1,8 +1,7 @@
 # NAME: DustinWin games-cn
 # SOURCE: https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/games-cn.list
-# UPDATED: 2026-12-24 00:43 UTC
-# TOTAL: 383
-DOMAIN-SUFFIX,alibaba.cdn.steampipe.steamcontent.com
+# UPDATED: 2026-12-25 00:39 UTC
+# TOTAL: 393
 DOMAIN-SUFFIX,assets1.xboxlive.cn
 DOMAIN-SUFFIX,assets2.xboxlive.cn
 DOMAIN-SUFFIX,blzdist-d3.necdn.leihuo.netease.com
@@ -11,18 +10,14 @@ DOMAIN-SUFFIX,blzdist-hs.necdn.leihuo.netease.com
 DOMAIN-SUFFIX,blzdist-ow.necdn.leihuo.netease.com
 DOMAIN-SUFFIX,blzdist-phx.necdn.leihuo.netease.com
 DOMAIN-SUFFIX,blzdist-wow.necdn.leihuo.netease.com
-DOMAIN-SUFFIX,cdn-ali.content.steamchina.com
-DOMAIN-SUFFIX,cdn-qc.content.steamchina.com
-DOMAIN-SUFFIX,cdn-ws.content.steamchina.com
 DOMAIN-SUFFIX,dl.delivery.mp.microsoft.com
-DOMAIN-SUFFIX,dl.steam.clngaa.com
+DOMAIN-SUFFIX,dl.steam.ksyna.com
 DOMAIN-SUFFIX,end-api.shallow.ink
 DOMAIN-SUFFIX,end.shallow.ink
 DOMAIN-SUFFIX,epicgames-download1-1251447533.file.myqcloud.com
 DOMAIN-SUFFIX,lv.queniujq.cn
 DOMAIN-SUFFIX,st-bak.viv.wanwang.space
-DOMAIN-SUFFIX,st.dl.bscstorage.net
-DOMAIN-SUFFIX,st.dl.eccdnx.com
+DOMAIN-SUFFIX,steampipe.steamcontent.tnkjmec.com
 DOMAIN-SUFFIX,tlu.dl.delivery.mp.microsoft.com
 DOMAIN-SUFFIX,trts.baishancdnx.cn
 DOMAIN-SUFFIX,ubisoftconnect.eo-edgefunctions7.com
@@ -115,10 +110,15 @@ DOMAIN-SUFFIX,cdncl.net
 DOMAIN-SUFFIX,cgyouxi.com
 DOMAIN-SUFFIX,changyou.com
 DOMAIN-SUFFIX,chunithm.wahlap.com
+DOMAIN-SUFFIX,client-update.queniuqe.com
+DOMAIN-SUFFIX,cm.steampowered.com
 DOMAIN-SUFFIX,codm.com
 DOMAIN-SUFFIX,cowlevel.net
+DOMAIN-SUFFIX,csgo.com.cn
 DOMAIN-SUFFIX,cy.com
+DOMAIN-SUFFIX,dl.steam.clngaa.com
 DOMAIN-SUFFIX,dobest.com
+DOMAIN-SUFFIX,dota2.com.cn
 DOMAIN-SUFFIX,duoyi.com
 DOMAIN-SUFFIX,duoyigroup.cn
 DOMAIN-SUFFIX,duoyiwangluo.com
@@ -156,6 +156,7 @@ DOMAIN-SUFFIX,goto-game.net.cn
 DOMAIN-SUFFIX,goto-game.org
 DOMAIN-SUFFIX,gotolink.net
 DOMAIN-SUFFIX,gouhuo.qq.com
+DOMAIN-SUFFIX,gstore.val.manlaxy.com
 DOMAIN-SUFFIX,gtgres.com
 DOMAIN-SUFFIX,guaiku.com
 DOMAIN-SUFFIX,guoping123.com
@@ -290,8 +291,16 @@ DOMAIN-SUFFIX,skland.com
 DOMAIN-SUFFIX,skland.net
 DOMAIN-SUFFIX,skydweller.cn
 DOMAIN-SUFFIX,sl916.com
+DOMAIN-SUFFIX,st.dl.bscstorage.net
+DOMAIN-SUFFIX,st.dl.eccdnx.com
+DOMAIN-SUFFIX,st.dl.pinyuncloud.com
 DOMAIN-SUFFIX,steam302.xyz
+DOMAIN-SUFFIX,steamchina.com
+DOMAIN-SUFFIX,steamcontent.com
+DOMAIN-SUFFIX,steampowered.com.8686c.com
 DOMAIN-SUFFIX,steampp.net
+DOMAIN-SUFFIX,steamstatic.com.8686c.com
+DOMAIN-SUFFIX,steamusercontent.com
 DOMAIN-SUFFIX,supercellcommunity.cn
 DOMAIN-SUFFIX,supercellsupport.cn
 DOMAIN-SUFFIX,syxlgame.com
@@ -341,6 +350,7 @@ DOMAIN-SUFFIX,wegameplus.com
 DOMAIN-SUFFIX,werepository.com.cn
 DOMAIN-SUFFIX,winegame.net
 DOMAIN-SUFFIX,wmsj.cn
+DOMAIN-SUFFIX,wmsjsteam.com
 DOMAIN-SUFFIX,wmupd.com
 DOMAIN-SUFFIX,wo1wan.com
 DOMAIN-SUFFIX,wutheringwaves.cn
