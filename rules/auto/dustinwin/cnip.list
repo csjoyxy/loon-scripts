@@ -1,6 +1,6 @@
 # NAME: DustinWin cnip
 # SOURCE: https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/cnip.list
-# UPDATED: 2026-12-26 00:31 UTC
+# UPDATED: 2026-12-26 23:58 UTC
 # TOTAL: 9527
 IP-CIDR,1.0.1.0/24
 IP-CIDR,1.0.2.0/23
