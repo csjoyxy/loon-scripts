@@ -1,6 +1,6 @@
 # NAME: DustinWin spotify
 # SOURCE: https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/spotify.list
-# UPDATED: 2026-12-25 00:39 UTC
+# UPDATED: 2026-12-26 00:31 UTC
 # TOTAL: 25
 DOMAIN-SUFFIX,audio-ak-spotify-com.akamaized.net
 DOMAIN-SUFFIX,audio4-ak-spotify-com.akamaized.net

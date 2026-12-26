@@ -1,6 +1,6 @@
 # NAME: DustinWin privateip
 # SOURCE: https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/privateip.list
-# UPDATED: 2026-12-25 00:39 UTC
+# UPDATED: 2026-12-26 00:31 UTC
 # TOTAL: 28
 IP-CIDR,0.0.0.0/8
 IP-CIDR,10.0.0.0/8
