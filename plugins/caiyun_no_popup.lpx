@@ -1,0 +1,11 @@
+#!name=彩云天气去广告
+#!desc=去掉彩云天气首页会员促销弹窗（清空 home_activity 配置的 popups 数组，其余内容不动，异常时原样放行）。
+#!author=csjoyxy
+#!loon_version=3.5.1(983)
+#!date=2026-12-28
+
+[Script]
+response if ${url} ~= /^https:\/\/starplucker\.cyapi\.cn\/v3\/config\/cypage\/home_activity\// then script("https://raw.githubusercontent.com/csjoyxy/loon-scripts/main/scripts/caiyun_no_popup.js") with tag="彩云去弹窗", requires_body=true, timeout=10
+
+[Mitm]
+hostname = starplucker.cyapi.cn
