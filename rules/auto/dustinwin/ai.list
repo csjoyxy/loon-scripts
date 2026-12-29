@@ -1,7 +1,7 @@
 # NAME: DustinWin ai
 # SOURCE: https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/ai.list
-# UPDATED: 2026-12-28 00:12 UTC
-# TOTAL: 243
+# UPDATED: 2026-12-29 03:11 UTC
+# TOTAL: 245
 DOMAIN-SUFFIX,aicode.clients.google.com
 DOMAIN-SUFFIX,aicode.clients6.google.com
 DOMAIN-SUFFIX,aicode.googleapis.com
@@ -44,6 +44,7 @@ DOMAIN-SUFFIX,production-copilot-host-westus.webpubsub.azure.com
 DOMAIN-SUFFIX,production-openaicom-storage.azureedge.net
 DOMAIN-SUFFIX,robinfrontend-pa.googleapis.com
 DOMAIN-SUFFIX,servd-anthropic-website.b-cdn.net
+DOMAIN-SUFFIX,stitch.googleapis.com
 DOMAIN-SUFFIX,webchannel-alkalimakersuite-pa.clients.google.com
 DOMAIN-SUFFIX,webchannel-alkalimakersuite-pa.clients6.google.com
 DOMAIN-SUFFIX,agentclientprotocol.com
@@ -223,6 +224,7 @@ DOMAIN-SUFFIX,searchgpt.com
 DOMAIN-SUFFIX,sider.ai
 DOMAIN-SUFFIX,sora.com
 DOMAIN-SUFFIX,spicywriter.com
+DOMAIN-SUFFIX,stitch.google.com
 DOMAIN-SUFFIX,stitch.withgoogle.com
 DOMAIN-SUFFIX,suno.ai
 DOMAIN-SUFFIX,suno.com
