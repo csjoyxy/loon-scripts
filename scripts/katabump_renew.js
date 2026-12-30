@@ -1,4 +1,7 @@
-// KataBump 自动续期（Loon 版）v0.2.2（$httpClient timeout 单位是毫秒，勿写秒）
+// KataBump 自动续期（Loon 版）v0.2.3（$httpClient timeout 单位是毫秒，勿写秒）
+// v0.2.3：ALTCHA 改单块快速 SHA-256（旧版纯 JS 逐次拼 hex，31 万次要 89 秒，
+// cron 后台 120 秒超时被掐、09:30 班续期失败）；插件 timeout 提到 300 秒，
+// 窗口日 cron 增加 12:30/15:30 两班容错。
 // 原理：登录 cookie 抓一次存本地（cf_clearance+kata_t+katabump_s），
 // cron 每天 09:30/21:30 带 cookie 打开服务器页读到期日；到续期窗口时
 // 解 ALTCHA PoW 后 POST /api-client/renew 提交，到期日延了才报成功。
@@ -163,6 +166,42 @@ function getEditPage(ck, cb) {
 }
 
 // ---------- ALTCHA 求解 ----------
+// 单块快速 SHA-256：salt+number 长度 <=55 时整条消息只占一个 64B 块，
+// 预置常数、Int32Array 复用、整字比对，不拼 hex 字符串。返回 n / -1 无解 / -2 非单块。
+var SHA_K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+function solveAltchaFast(salt, challengeHex, max) {
+  var target = [];
+  for (var i = 0; i < 8; i++) target.push(parseInt(challengeHex.substr(i * 8, 8), 16) | 0);
+  var w = new Int32Array(64);
+  for (var n = 0; n <= max; n++) {
+    var msg = salt + n, len = msg.length;
+    if (len > 55) return -2;
+    for (var j = 0; j < 16; j++) w[j] = 0;
+    for (var c = 0; c < len; c++) w[c >> 2] |= msg.charCodeAt(c) << ((3 - (c & 3)) * 8);
+    w[len >> 2] |= 0x80 << ((3 - (len & 3)) * 8);
+    w[15] = len * 8;
+    for (var t = 16; t < 64; t++) {
+      var x = w[t - 15], y = w[t - 2];
+      w[t] = (w[t - 16] + (((x >>> 7) | (x << 25)) ^ ((x >>> 18) | (x << 14)) ^ (x >>> 3)) + w[t - 7] + (((y >>> 17) | (y << 15)) ^ ((y >>> 19) | (y << 13)) ^ (y >>> 10))) | 0;
+    }
+    var a=0x6a09e667|0,b=0xbb67ae85|0,cc=0x3c6ef372|0,d=0xa54ff53a|0,e=0x510e527f|0,f=0x9b05688c|0,g=0x1f83d9ab|0,h=0x5be0cd19|0;
+    for (var r = 0; r < 64; r++) {
+      var S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+      var ch = (e & f) ^ (~e & g);
+      var t1 = (h + S1 + ch + SHA_K[r] + w[r]) | 0;
+      var S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+      var maj = (a & b) ^ (a & cc) ^ (b & cc);
+      var t2 = (S0 + maj) | 0;
+      h=g; g=f; f=e; e=(d+t1)|0; d=cc; cc=b; b=a; a=(t1+t2)|0;
+    }
+    if (((a + 0x6a09e667) | 0) === target[0] && ((b + 0xbb67ae85) | 0) === target[1] &&
+        ((cc + 0x3c6ef372) | 0) === target[2] && ((d + 0xa54ff53a) | 0) === target[3] &&
+        ((e + 0x510e527f) | 0) === target[4] && ((f + 0x9b05688c) | 0) === target[5] &&
+        ((g + 0x1f83d9ab) | 0) === target[6] && ((h + 0x5be0cd19) | 0) === target[7]) return n;
+  }
+  return -1;
+}
+
 function solveAltcha(ck, cb) {
   $httpClient.get({
     url: BASE + "/api-client/altcha-challenge",
@@ -174,20 +213,25 @@ function solveAltcha(ck, cb) {
     try { ch = JSON.parse(data); } catch (e) { cb("altcha challenge 解析失败"); return; }
     var start = Date.now();
     var max = ch.maxNumber || 1000000;
-    for (var n = 0; n <= max; n++) {
-      if (sha256Hex(ch.salt + n) === ch.challenge) {
-        var payload = b64encode(JSON.stringify({
-          algorithm: ch.algorithm || "SHA-256",
-          challenge: ch.challenge,
-          number: n,
-          salt: ch.salt,
-          signature: ch.signature,
-          took: Date.now() - start
-        }));
-        console.log("[katabump] ALTCHA 解出 number=" + n + " took=" + (Date.now() - start) + "ms");
-        cb(null, payload);
-        return;
+    var n = solveAltchaFast(ch.salt, ch.challenge, max);
+    if (n === -2) { // salt 太长非单块，回退旧慢速实现
+      n = -1;
+      for (var m = 0; m <= max; m++) {
+        if (sha256Hex(ch.salt + m) === ch.challenge) { n = m; break; }
       }
+    }
+    if (n >= 0) {
+      var payload = b64encode(JSON.stringify({
+        algorithm: ch.algorithm || "SHA-256",
+        challenge: ch.challenge,
+        number: n,
+        salt: ch.salt,
+        signature: ch.signature,
+        took: Date.now() - start
+      }));
+      console.log("[katabump] ALTCHA 解出 number=" + n + " took=" + (Date.now() - start) + "ms");
+      cb(null, payload);
+      return;
     }
     cb("ALTCHA 在 maxNumber 内无解");
   });
@@ -269,3 +313,4 @@ if (typeof $request !== "undefined" && typeof $response === "undefined") {
 } else {
   cronRenew();
 }
+
