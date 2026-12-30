@@ -6,7 +6,9 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ai.list")
 V2FLY = "https://raw.githubusercontent.com/v2fly/domain-list-community/master/data/"
 ACL4SSR = "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/AI.list"
 # 用户手工补充（2026-10-25 起）
-EXTRA_SUFFIX = ["hark.com", "workbuddy.ai"]
+EXTRA_SUFFIX = ["hark.com", "workbuddy.ai", "codebuddy.ai", "workbuddy.cc", "workbuddy.link", "workbuddy.host", "workbuddy-sandbox.com", "workbuddy.agentos-worker.net", "account.tencentid.com"]
+# WorkBuddy 国际版精确域名（2026-12-30，来源 stanasischan/surge WorkBuddy.list）
+EXTRA_DOMAIN = ["workbuddy-space-static.codebuddy.work", "smh38ewydmp37j7v.ap-singapore.api.tencentsmh.com", "www.turingfraud.net", "identity.tencentid.com", "ca.turing.captcha.qcloud.com", "global.turing.captcha.gtimg.com", "global.captcha.gtimg.com", "sg.captcha.qcloud.com", "acc-1258344699.cos.accelerate.myqcloud.com", "codebuddy-1328495429.cos.accelerate.myqcloud.com", "dscache-intl.cloudcachetci.com", "tencentcloud.com", "www.tencentcloud.com", "intl.cloud.tencent.com", "staticintl.cloudcachetci.com"]
 
 def fetch(url):
     req = urllib.request.Request(url, headers={"User-Agent": "loon-ai-rules"})
@@ -60,6 +62,8 @@ def main():
     parse_acl4ssr(suffix, domain, keyword)
     for s in EXTRA_SUFFIX:
         suffix.add(s.lower())
+    for d in EXTRA_DOMAIN:
+        domain.add(d.lower())
 
     # 去冗余：DOMAIN 被 SUFFIX 覆盖则删；SUFFIX 被更广 SUFFIX 覆盖则删
     domain = {d for d in domain if not covered_by_suffix(d, suffix)}
