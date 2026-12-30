@@ -6,7 +6,7 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ai.list")
 V2FLY = "https://raw.githubusercontent.com/v2fly/domain-list-community/master/data/"
 ACL4SSR = "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/AI.list"
 # 用户手工补充（2026-10-25 起）
-EXTRA_SUFFIX = ["hark.com"]
+EXTRA_SUFFIX = ["hark.com", "workbuddy.ai"]
 
 def fetch(url):
     req = urllib.request.Request(url, headers={"User-Agent": "loon-ai-rules"})
