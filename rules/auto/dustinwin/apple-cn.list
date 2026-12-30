@@ -1,7 +1,7 @@
 # NAME: DustinWin apple-cn
 # SOURCE: https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/apple-cn.list
-# UPDATED: 2026-12-29 03:11 UTC
-# TOTAL: 249
+# UPDATED: 2026-12-30 01:32 UTC
+# TOTAL: 250
 DOMAIN-SUFFIX,amp-api-edge.media.apple.com
 DOMAIN-SUFFIX,amp-api.podcasts.apple.com
 DOMAIN-SUFFIX,cdn-cn.apple-mapkit.com
@@ -10,6 +10,7 @@ DOMAIN-SUFFIX,cl2-cdn.origin-apple.com.akadns.net
 DOMAIN-SUFFIX,communities.apple.com
 DOMAIN-SUFFIX,configuration.ls.apple.com
 DOMAIN-SUFFIX,crl-lb.apple.com.akadns.net
+DOMAIN-SUFFIX,device-config.pcms.apple.com
 DOMAIN-SUFFIX,discussionschinese.apple.com
 DOMAIN-SUFFIX,fides-pol.apple.com
 DOMAIN-SUFFIX,gspe12-cn-ssl.ls.apple.com

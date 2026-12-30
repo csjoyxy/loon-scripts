@@ -1,6 +1,6 @@
 # NAME: DustinWin youtube
 # SOURCE: https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/youtube.list
-# UPDATED: 2026-12-29 03:11 UTC
+# UPDATED: 2026-12-30 01:32 UTC
 # TOTAL: 193
 DOMAIN-SUFFIX,jnn-pa.googleapis.com
 DOMAIN-SUFFIX,wide-youtube.l.google.com
