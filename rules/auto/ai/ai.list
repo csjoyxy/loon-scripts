@@ -1,7 +1,8 @@
 # NAME: AI platforms (v2fly category-ai-!cn + ACL4SSR AI)
 # SOURCE: https://raw.githubusercontent.com/v2fly/domain-list-community/master/data/category-ai-!cn , https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/AI.list
-# UPDATED: 2026-12-30 09:29 UTC
-# TOTAL: 272 (suffix 212 / domain 56 / keyword 4 / regexp skipped 1)
+# UPDATED: 2026-12-30 09:34 UTC
+# TOTAL: 294 (suffix 219 / domain 71 / keyword 4 / regexp skipped 1)
+DOMAIN-SUFFIX,account.tencentid.com
 DOMAIN-SUFFIX,agentclientprotocol.com
 DOMAIN-SUFFIX,ai.azure.com
 DOMAIN-SUFFIX,ai.dev
@@ -50,6 +51,7 @@ DOMAIN-SUFFIX,clawhub.ai
 DOMAIN-SUFFIX,client-api.arkoselabs.com
 DOMAIN-SUFFIX,cline.bot
 DOMAIN-SUFFIX,clipdrop.co
+DOMAIN-SUFFIX,codebuddy.ai
 DOMAIN-SUFFIX,codeium.com
 DOMAIN-SUFFIX,codeiumdata.com
 DOMAIN-SUFFIX,coderabbit.ai
@@ -209,11 +211,17 @@ DOMAIN-SUFFIX,v0.dev
 DOMAIN-SUFFIX,vibes.ai
 DOMAIN-SUFFIX,windsurf.build
 DOMAIN-SUFFIX,windsurf.com
+DOMAIN-SUFFIX,workbuddy-sandbox.com
+DOMAIN-SUFFIX,workbuddy.agentos-worker.net
 DOMAIN-SUFFIX,workbuddy.ai
+DOMAIN-SUFFIX,workbuddy.cc
+DOMAIN-SUFFIX,workbuddy.host
+DOMAIN-SUFFIX,workbuddy.link
 DOMAIN-SUFFIX,x.ai
 DOMAIN-SUFFIX,youmind.ai
 DOMAIN-SUFFIX,youmind.com
 DOMAIN-SUFFIX,youmind.site
+DOMAIN,acc-1258344699.cos.accelerate.myqcloud.com
 DOMAIN,aicode.clients.google.com
 DOMAIN,aicode.clients6.google.com
 DOMAIN,aicode.googleapis.com
@@ -233,19 +241,26 @@ DOMAIN,appsgenaiserver-pa.clients.google.com
 DOMAIN,appsgenaiserver-pa.clients6.google.com
 DOMAIN,appsgenaiserver-pa.googleapis.com
 DOMAIN,browser-intake-datadoghq.com @ads @telemetry
+DOMAIN,ca.turing.captcha.qcloud.com
 DOMAIN,cloudaicompanion.googleapis.com
 DOMAIN,cloudcode-pa.googleapis.com
+DOMAIN,codebuddy-1328495429.cos.accelerate.myqcloud.com
 DOMAIN,copilot-proxy.githubusercontent.com
 DOMAIN,copilot-telemetry-service.githubusercontent.com @telemetry
 DOMAIN,copilot-telemetry.githubusercontent.com @telemetry
 DOMAIN,copilot-workspace.githubnext.com
 DOMAIN,copilotprodattachments.blob.core.windows.net
 DOMAIN,daily-cloudcode-pa.googleapis.com
+DOMAIN,dscache-intl.cloudcachetci.com
 DOMAIN,geller-pa.googleapis.com
 DOMAIN,geminiweb-pa.clients.google.com
 DOMAIN,geminiweb-pa.clients6.google.com
 DOMAIN,generativelanguage.googleapis.com
+DOMAIN,global.captcha.gtimg.com
+DOMAIN,global.turing.captcha.gtimg.com
 DOMAIN,http-intake.logs.us5.datadoghq.com @telemetry
+DOMAIN,identity.tencentid.com
+DOMAIN,intl.cloud.tencent.com
 DOMAIN,labstailwind.pa.googleapis.com
 DOMAIN,notebooklm-pa.googleapis.com
 DOMAIN,notebooklm.googleapis.com
@@ -266,10 +281,17 @@ DOMAIN,production-copilot-host-westus.webpubsub.azure.com
 DOMAIN,production-openaicom-storage.azureedge.net
 DOMAIN,robinfrontend-pa.googleapis.com
 DOMAIN,servd-anthropic-website.b-cdn.net
+DOMAIN,sg.captcha.qcloud.com
+DOMAIN,smh38ewydmp37j7v.ap-singapore.api.tencentsmh.com
+DOMAIN,staticintl.cloudcachetci.com
 DOMAIN,stitch.googleapis.com
 DOMAIN,sydney.bing.com
+DOMAIN,tencentcloud.com
 DOMAIN,webchannel-alkalimakersuite-pa.clients.google.com
 DOMAIN,webchannel-alkalimakersuite-pa.clients6.google.com
+DOMAIN,workbuddy-space-static.codebuddy.work
+DOMAIN,www.tencentcloud.com
+DOMAIN,www.turingfraud.net
 DOMAIN-KEYWORD,anthropic
 DOMAIN-KEYWORD,antigravity
 DOMAIN-KEYWORD,claude
