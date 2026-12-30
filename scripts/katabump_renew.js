@@ -1,4 +1,6 @@
-// KataBump 自动续期（Loon 版）v0.2.3（$httpClient timeout 单位是毫秒，勿写秒）
+// KataBump 自动续期（Loon 版）v0.2.4（$httpClient timeout 单位是毫秒，勿写秒）
+// v0.2.4：cron 触发先随机延迟 0–240 秒再发请求，避免每天整点固定时刻访问的
+// 机器指纹（插件 cron 行带 argument="jitter=1"，手动运行不延迟）。
 // v0.2.3：ALTCHA 改单块快速 SHA-256（旧版纯 JS 逐次拼 hex，31 万次要 89 秒，
 // cron 后台 120 秒超时被掐、09:30 班续期失败）；插件 timeout 提到 300 秒，
 // 窗口日 cron 增加 12:30/15:30 两班容错。
@@ -310,6 +312,10 @@ if (typeof $request !== "undefined" && typeof $response === "undefined") {
   captureCookie();
 } else if (typeof $response !== "undefined") {
   $done({});
+} else if (typeof $argument !== "undefined" && String($argument).indexOf("jitter=1") !== -1) {
+  var delayMs = Math.floor(Math.random() * 240000);
+  console.log("[katabump] cron 随机延迟 " + Math.round(delayMs / 1000) + " 秒");
+  setTimeout(cronRenew, delayMs);
 } else {
   cronRenew();
 }
