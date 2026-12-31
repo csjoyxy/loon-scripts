@@ -1,6 +1,6 @@
 # NAME: DustinWin google-cn
 # SOURCE: https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/google-cn.list
-# UPDATED: 2026-12-30 01:32 UTC
+# UPDATED: 2026-12-31 01:17 UTC
 # TOTAL: 127
 DOMAIN-SUFFIX,alt7-mtalk.google.com
 DOMAIN-SUFFIX,alt8-mtalk.google.com
