@@ -1,6 +1,6 @@
 # NAME: DustinWin proxy
 # SOURCE: https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/proxy.list
-# UPDATED: 2027-01-01 01:36 UTC
+# UPDATED: 2027-01-02 01:35 UTC
 # TOTAL: 25994
 DOMAIN-SUFFIX,1password.drift.click
 DOMAIN-SUFFIX,adobeereg.com
